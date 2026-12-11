@@ -311,6 +311,9 @@ runs:
       with:
         go-version: ${{ steps.validate.outputs.setup_go_version }}
         go-version-file: ${{ steps.validate.outputs.setup_go_version_file }}
+        # Resolve version specs to the newest matching release rather
+        # than accepting an older cached toolchain for audits.
+        check-latest: true
         # Org security stance: no dependency/toolchain caching
         cache: false
 

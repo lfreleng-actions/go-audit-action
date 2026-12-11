@@ -119,6 +119,30 @@ jobs:
           staticcheck: 'true'
           output_directory: audit-reports
 
+      - name: "Running local action: latest patch from version spec"
+        id: latest-patch-audit
+        uses: $/
+        with:
+          path_prefix: test-project
+          go_version: '1.25'
+          govulncheck: 'false'
+          gosec: 'true'
+          output_directory: latest-patch-reports
+
+      - name: "Verify latest Go version was selected"
+        shell: bash
+        run: |
+          expected_version="$(curl --fail --silent --show-error \
+            'https://go.dev/dl/?mode=json&include=all' |
+            jq -er '[.[] | select(
+              .version | startswith("go1.25."))][0].version')"
+          actual_version="$(go version | awk '{print $3}')"
+          if [ "${actual_version}" != "${expected_version}" ]; then
+            echo "Expected ${expected_version}, got ${actual_version} ❌"
+            exit 1
+          fi
+          echo "Selected newest Go 1.25 release: ${actual_version} ✅"
+
       # govulncheck verdicts move with the vulnerability database
       # and the toolchain patch level, so this run stays
       # non-blocking and verifies reporting mechanics instead of
