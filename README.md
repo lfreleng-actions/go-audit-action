@@ -163,9 +163,15 @@ action after every enabled tool has run and written its reports.
 
 ## Toolchain Selection
 
-With `go_version` set, the action installs that exact version. With
-`go_version` empty, it reads the version from `go_version_file`
-(default `go.mod`) under `path_prefix`. The pinned govulncheck
+A version spec supplied through `go_version` or read from
+`go_version_file` resolves to the newest matching Go release. If the
+runner's cached toolchain is older, setup-go downloads the newer
+release, keeping audits on the current patch level. An exact version
+continues to select that version.
+
+When callers set `go_version`, that value takes precedence; otherwise,
+the action reads the version from `go_version_file` (default `go.mod`)
+under `path_prefix`. The pinned govulncheck
 release requires a recent Go toolchain: the golang.org/x/vuln
 v1.5.0 `go.mod` declares `go 1.25.0`, so `go install` refuses to
 build it on older toolchains. For legacy modules with ancient `go`
